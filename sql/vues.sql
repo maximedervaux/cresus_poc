@@ -1,5 +1,5 @@
 -- =====================================================================
--- Vues de restitution pour Power BI (MOE §2.2.5)
+-- Vues de restitution pour Power BI (MOE §2.2.5) - MySQL 8
 -- =====================================================================
 USE cresus_poc;
 
@@ -50,7 +50,7 @@ WITH fin_histo AS (
     FROM prev p JOIN depart d ON d.id_filiale = p.id_filiale
 )
 SELECT c.id_filiale, fi.nom_filiale, fi.devise_principale AS code_devise, c.date, c.modele,
-       COALESCE(m.retenu, 0) AS modele_retenu,
+       CASE WHEN m.retenu THEN 1 ELSE 0 END AS modele_retenu,
        c.flux_net, c.borne_basse, c.borne_haute, c.position_projetee,
        ROUND(c.position_projetee * s.taux_change_usd, 2) AS position_projetee_usd,
        fi.seuil_alerte,
@@ -112,12 +112,15 @@ SELECT s.libelle_scenario, s.type_choc, s.valeur_choc, s.id_filiale, fi.nom_fili
        MIN(s.position_stressee_usd)                                             AS position_min_usd,
        ROUND(fi.seuil_alerte * sp.taux_change_usd, 2)                           AS seuil_alerte_usd,
        -- un choc de change dévalue position ET seuil (la liquidité locale est inchangée)
-       SUM(s.position_stressee_usd < fi.seuil_alerte * sp.taux_change_usd
-           * CASE WHEN s.type_choc = 'TAUX_CHANGE' THEN 1 + s.valeur_choc / 100 ELSE 1 END)
-                                                                                 AS nb_jours_sous_seuil
+       SUM(CASE WHEN s.position_stressee_usd < fi.seuil_alerte * sp.taux_change_usd
+           * CASE WHEN s.type_choc = 'TAUX_CHANGE' THEN 1 + s.valeur_choc / 100 ELSE 1 END
+           THEN 1 ELSE 0 END)                                                    AS nb_jours_sous_seuil
 FROM fait_scenario_stress s
 JOIN dim_filiale fi ON fi.id_filiale = s.id_filiale
 JOIN spot sp ON sp.code_devise = fi.devise_principale
 CROSS JOIN (SELECT MAX(date_cible) AS date_max FROM fait_scenario_stress) x
 GROUP BY s.libelle_scenario, s.type_choc, s.valeur_choc, s.id_filiale, fi.nom_filiale,
          fi.seuil_alerte, sp.taux_change_usd;
+
+-- Droits du compte Power BI en lecture seule : accordés une fois sur cresus_poc.* par mysql/init.sql.
+-- MySQL les conserve quand l'ETL supprime et recrée la base : rien à réappliquer ici.

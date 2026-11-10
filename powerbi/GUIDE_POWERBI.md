@@ -4,15 +4,26 @@
 
 ## 1. Connexion aux données
 
-**Connexion directe MySQL (MOE §2.1.4)**
-1. Installer **MySQL Connector/NET** (requis par Power BI pour MySQL).
-2. Power BI Desktop → *Obtenir les données* → *Base de données MySQL*.
-3. Serveur : `<hôte>:3306`, base : `cresus_poc`. Mode **Import**.
-4. Sélectionner les tables `dim_*`, `fait_*`, `perf_modele`, `etl_controle_qualite` et les vues `v_*`.
+**Connexion à la base MySQL locale (conteneur Docker sur le Mac qui fait tourner n8n)**
+1. Une seule fois sur le PC Windows : installer **MySQL Connector/NET** (8.x, fichier `.msi` sur dev.mysql.com),
+   puis redémarrer Power BI Desktop. Sans lui, le connecteur MySQL de Power BI affiche une erreur de pilote.
+2. Sur le Mac : `docker compose up -d`, puis relever l'adresse IP du Mac (`ipconfig getifaddr en0`).
+   Les deux machines doivent être sur le **même réseau** (partage de connexion du téléphone par exemple).
+   Test depuis Windows (PowerShell) : `Test-NetConnection <IP_du_Mac> -Port 3306` doit afficher `TcpTestSucceeded : True`.
+3. Power BI Desktop → *Obtenir les données* → *Base de données MySQL*. Serveur : `<IP_du_Mac>:3306`,
+   base de données : `cresus_poc`. Mode **Import**.
+4. Identifiants *Base de données* : utilisateur `powerbi`, mot de passe `POWERBI_PASSWORD` du fichier `.env`
+   (compte en lecture seule créé par `mysql/init.sh`, droits conservés quand l'ETL recrée la base).
+5. Sélectionner les tables `dim_*`, `fait_*`, `perf_modele`, `etl_controle_qualite` et les vues `v_*`.
 
-> Si MySQL tourne sur le Mac et Power BI dans une VM, il faut ouvrir MySQL au réseau
-> (`bind-address`) et créer un utilisateur dédié en lecture seule :
-> `CREATE USER 'powerbi'@'%' IDENTIFIED BY '...'; GRANT SELECT ON cresus_poc.* TO 'powerbi'@'%';`
+> **Rapport existant construit sur Supabase** : inutile de tout refaire. Dans *Transformer les données*, pour chaque
+> requête, ouvrir l'*Éditeur avancé* et remplacer la ligne source
+> `Source = PostgreSQL.Database("…pooler.supabase.com:5432", "postgres")` par
+> `Source = MySQL.Database("<IP_du_Mac>:3306", "cresus_poc", [ReturnSingleDatabase=true])`.
+> Les noms de tables et de colonnes sont identiques : relations et mesures DAX sont conservées.
+> Si une étape de navigation échoue, supprimer la requête et réimporter la table du même nom.
+> Les colonnes BOOLEAN de MySQL sont des TINYINT(1) : si `perf_modele[retenu] = TRUE ()` renvoie une erreur,
+> écrire `perf_modele[retenu] = 1`.
 
 ## 2. Modèle (vue Modèle)
 

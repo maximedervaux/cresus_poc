@@ -1,0 +1,41 @@
+services:
+  mysql:
+    image: mysql:8.4.6
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: cresus_poc
+      MYSQL_USER: cresus                      # droits complets sur cresus_poc (l'ETL la recrée)
+      MYSQL_PASSWORD: ${CRESUS_MYSQL_PASSWORD}
+      POWERBI_PASSWORD: ${POWERBI_PASSWORD}   # lu par mysql/init.sh
+    ports:
+      - "3306:3306"             # ouvert au réseau local : Power BI tourne sur un autre PC Windows
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      retries: 30
+
+  n8n:
+    build:
+      context: .
+      dockerfile: n8n/Dockerfile
+    # Le JSON versionné fait référence : il est réimporté à chaque démarrage
+    command: sh -c "n8n import:workflow --input=/app/n8n/cresus_pipeline.json && exec n8n start"
+    ports:
+      - "127.0.0.1:5678:5678"   # local uniquement : Execute Command donne accès à un shell
+    environment:
+      - NODES_EXCLUDE=[]        # n8n 2.x désactive Execute Command par défaut
+      # Prioritaire sur le .env (load_dotenv ne remplace pas une variable existante) : hôte « mysql » du réseau Docker
+      - CRESUS_DB_URL=mysql+pymysql://cresus:${CRESUS_MYSQL_PASSWORD}@mysql:3306/cresus_poc
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - .:/app                  # scripts, sql/, data/ et .env
+      - n8n_data:/root/.n8n
+
+volumes:
+  n8n_data:
+  mysql_data:

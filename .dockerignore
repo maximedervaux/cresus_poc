@@ -1,0 +1,3 @@
+# Seul requirements.txt entre dans l'image : le code et le .env sont montés à l'exécution
+*
+!requirements.txt

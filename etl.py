@@ -44,7 +44,8 @@ def extraire():
 def charger_staging(engine, brut):
     horodatage = pd.Timestamp.now().floor("s")
     for table, df in brut.items():
-        df.assign(date_chargement=horodatage).to_sql(table, engine, if_exists="replace", index=False)
+        df.assign(date_chargement=horodatage).to_sql(table, engine, if_exists="replace", index=False,
+                                                     method="multi", chunksize=1000)
 
 
 # ------------------------------ TRANSFORM --------------------------------
@@ -164,7 +165,7 @@ def convertir_usd(flux, taux):
 
 # -------------------------------- LOAD -----------------------------------
 def main():
-    executer_script_sql(SQL_DIR / "schema.sql", sur_serveur=True)
+    executer_script_sql(SQL_DIR / "schema.sql")
     engine = get_engine()
 
     brut = extraire()
@@ -187,12 +188,12 @@ def main():
         pd.DataFrame(DEVISES.items(), columns=["code_devise", "libelle_devise"]) \
             .to_sql("dim_devise", conn, if_exists="append", index=False)
         pd.DataFrame(FILIALES).drop(columns="iso2").to_sql("dim_filiale", conn, if_exists="append", index=False)
-        cal.to_sql("dim_calendrier", conn, if_exists="append", index=False)
+        cal.to_sql("dim_calendrier", conn, if_exists="append", index=False, method="multi")
         types.to_sql("dim_type_flux", conn, if_exists="append", index=False)
         taux[["date_id", "code_devise", "taux_change_usd", "taux_directeur"]] \
-            .to_sql("fait_taux", conn, if_exists="append", index=False)
+            .to_sql("fait_taux", conn, if_exists="append", index=False, method="multi", chunksize=1000)
         flux[["date_id", "id_filiale", "code_devise", "id_type_flux", "montant", "montant_usd", "statut"]] \
-            .to_sql("fait_flux_tresorerie", conn, if_exists="append", index=False, chunksize=5000)
+            .to_sql("fait_flux_tresorerie", conn, if_exists="append", index=False, method="multi", chunksize=1000)
         pd.DataFrame([asdict(c) for _, c in resultats]) \
             .assign(date_execution=pd.Timestamp.now().floor("s")) \
             .to_sql("etl_controle_qualite", conn, if_exists="append", index=False)

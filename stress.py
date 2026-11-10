@@ -51,7 +51,7 @@ def charger(engine):
         JOIN dim_type_flux t ON t.id_type_flux = f.id_type_flux
         JOIN dim_calendrier c ON c.date_id = f.date_id
         WHERE f.statut = 'REALISE'
-          AND c.date > DATE_SUB('{DATE_FIN_HISTO}', INTERVAL {FENETRE_MOYENNE_JOURS} DAY)
+          AND c.date > DATE '{DATE_FIN_HISTO}' - INTERVAL {FENETRE_MOYENNE_JOURS} DAY
           AND t.libelle IN ('INTERETS_VERSES', 'INTERETS_RECUS', 'RETRAITS_CLIENTS')
         GROUP BY f.id_filiale, t.libelle""", engine).set_index(["id_filiale", "libelle"]).moyenne
     return filiales, prev, position, marche, moyennes

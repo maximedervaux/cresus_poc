@@ -1,4 +1,4 @@
-"""Sources externes : taux de change (API BCE via Frankfurter) et taux directeurs
+"""Sources externes : taux de change (API BCE Data Portal) et taux directeurs
 (API BCE Data Portal et Banque du Canada Valet).
 
 Produit taux_change.csv (EUR/CAD, EUR/XAF), valeur_usd.csv (EUR/USD) et
@@ -10,10 +10,19 @@ from io import StringIO
 
 import pandas as pd
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from config import DATE_DEBUT, DATE_FIN_HISTO, PARITE_EUR_XAF, SOURCES_DIR
 
-URL_API = "https://api.frankfurter.app/{debut}..{fin}?from=EUR&to=USD,CAD"
+# Les API BCE / Banque du Canada ont des lenteurs passagères : jusqu'à 3 nouvelles tentatives (attente 2 s, 4 s, 8 s)
+HTTP = requests.Session()
+HTTP.mount("https://", HTTPAdapter(max_retries=Retry(total=3, backoff_factor=2,
+                                                     status_forcelist=[429, 500, 502, 503, 504])))
+
+# Cours de référence quotidiens de la BCE (devises cotées contre 1 EUR)
+URL_BCE_EXR = ("https://data-api.ecb.europa.eu/service/data/EXR/D.USD+CAD.EUR.SP00.A"
+               "?startPeriod={debut}&endPeriod={fin}&format=csvdata")
 # Taux de la facilité de dépôt BCE (série quotidienne)
 URL_BCE_DFR = ("https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV"
                "?startPeriod={debut}&endPeriod={fin}&format=csvdata")
@@ -40,12 +49,12 @@ def _decisions(serie, code_devise, banque_centrale):
 def taux_directeurs():
     debut, fin = DATE_DEBUT - RECUL_TAUX_DIRECTEURS, DATE_FIN_HISTO
 
-    reponse = requests.get(URL_BCE_DFR.format(debut=debut, fin=fin), timeout=30)
+    reponse = HTTP.get(URL_BCE_DFR.format(debut=debut, fin=fin), timeout=30)
     reponse.raise_for_status()
     bce = pd.read_csv(StringIO(reponse.text), usecols=["TIME_PERIOD", "OBS_VALUE"])
     bce = bce.set_index("TIME_PERIOD")["OBS_VALUE"].astype(float)
 
-    reponse = requests.get(URL_BDC_V39079.format(debut=debut, fin=fin), timeout=30)
+    reponse = HTTP.get(URL_BDC_V39079.format(debut=debut, fin=fin), timeout=30)
     reponse.raise_for_status()
     bdc = pd.Series({obs["d"]: float(obs["V39079"]["v"])
                      for obs in reponse.json()["observations"] if "V39079" in obs})
@@ -60,9 +69,10 @@ def taux_directeurs():
 
 def main():
     SOURCES_DIR.mkdir(parents=True, exist_ok=True)
-    reponse = requests.get(URL_API.format(debut=DATE_DEBUT, fin=DATE_FIN_HISTO), timeout=30)
+    reponse = HTTP.get(URL_BCE_EXR.format(debut=DATE_DEBUT, fin=DATE_FIN_HISTO), timeout=30)
     reponse.raise_for_status()
-    cours = reponse.json()["rates"]
+    cours = pd.read_csv(StringIO(reponse.text), usecols=["TIME_PERIOD", "CURRENCY", "OBS_VALUE"]) \
+        .pivot(index="TIME_PERIOD", columns="CURRENCY", values="OBS_VALUE").dropna().to_dict("index")
 
     taux_change, valeur_usd = [], []
     for jour, valeurs in sorted(cours.items()):

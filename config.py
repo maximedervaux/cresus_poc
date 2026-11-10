@@ -3,14 +3,17 @@ import os
 from datetime import date
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent
 SOURCES_DIR = BASE_DIR / "data" / "sources"
 SQL_DIR = BASE_DIR / "sql"
 
-# Connexion MySQL (surchargeable : export CRESUS_DB_SERVER="mysql+pymysql://user:mdp@hote:3306")
-DB_NAME = "cresus_poc"
-DB_SERVER_URL = os.getenv("CRESUS_DB_SERVER", "mysql+pymysql://root@127.0.0.1:3306")
-DB_URL = f"{DB_SERVER_URL}/{DB_NAME}?charset=utf8mb4"
+# Connexion MySQL locale (conteneur Docker) : URL lue dans le fichier .env, non versionné (cf. .env.example)
+load_dotenv(BASE_DIR / ".env")
+DB_URL = os.getenv("CRESUS_DB_URL")
+if not DB_URL:
+    raise RuntimeError("CRESUS_DB_URL absente : copier .env.example en .env et renseigner l'URL MySQL")
 
 # Fenêtre temporelle
 DATE_DEBUT = date(2024, 11, 1)        # début de l'historique

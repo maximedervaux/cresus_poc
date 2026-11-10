@@ -27,11 +27,11 @@ flowchart LR
     end
 
     GEN["generer_flux_filiales.py<br/>ERP simulés"] --> FR & CA & CI & JF
-    BCE(["API BCE<br/>Frankfurter"]) --> EXT["extract_marche.py"] --> FX & TD
+    BCE(["API BCE"]) --> EXT["extract_marche.py"] --> FX & TD
 
     SRC --> ETL["etl.py"]
 
-    subgraph DB["MySQL · cresus_poc"]
+    subgraph DB["Supabase PostgreSQL · schéma cresus_poc"]
         direction TB
         STG[("STAGING<br/>stg_*")]
         REP[("REPORTING<br/>dim_* · fait_flux_tresorerie · fait_taux")]
@@ -67,7 +67,7 @@ sequenceDiagram
     participant M as extract_marche.py
     participant G as generer_flux_filiales.py
     participant E as etl.py
-    participant DB as MySQL cresus_poc
+    participant DB as Supabase (cresus_poc)
     participant P as prediction.py
     participant S as stress.py
     participant R as restitution.py
@@ -78,7 +78,7 @@ sequenceDiagram
     O->>G: main()
     G-->>O: flux_tresorerie_FR/CA/CI.csv, calendrier_jours_feries.csv
     O->>E: main()
-    E->>DB: DROP + CREATE DATABASE (sql/schema.sql)
+    E->>DB: DROP + CREATE SCHEMA (sql/schema.sql)
     E->>DB: stg_* (données brutes)
     E->>DB: dim_*, fait_taux, fait_flux_tresorerie, etl_controle_qualite
     O->>P: main()
@@ -141,7 +141,6 @@ Constellation de faits partageant les dimensions (zone REPORTING + PREDICTIVE).
 
 ```mermaid
 erDiagram
-    dim_devise ||--o{ dim_filiale : "devise principale"
     dim_filiale ||--o{ fait_flux_tresorerie : "filiale"
     dim_devise ||--o{ fait_flux_tresorerie : "devise"
     dim_type_flux ||--o{ fait_flux_tresorerie : "nature"
@@ -167,7 +166,7 @@ erDiagram
         varchar nom_filiale UK
         char3 pays "ISO alpha-3"
         varchar zone_geo
-        char3 devise_principale FK
+        char3 devise_principale
         decimal seuil_alerte "devise locale"
     }
     dim_calendrier {
@@ -320,11 +319,11 @@ flowchart TB
 
 ## 7. Restitution Power BI
 
-Des tables et vues MySQL aux pages du rapport (MOE §2.2.5).
+Des tables et vues PostgreSQL aux pages du rapport (MOE §2.2.5).
 
 ```mermaid
 flowchart LR
-    subgraph V["Vues MySQL"]
+    subgraph V["Vues PostgreSQL"]
         direction TB
         VF["v_flux_net_journalier"]
         VR["v_position_realisee"]

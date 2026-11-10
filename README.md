@@ -1,7 +1,7 @@
 # POC « Crésus » – BI prédictive de trésorerie (ZF Banque)
 
 Implémentation du Proof of Concept décrit dans le document MOE : chaîne complète
-**sources hétérogènes → ETL Python → MySQL (étoile) → Prophet / ARIMA à 30 jours → scénarios de stress → Power BI**,
+**sources hétérogènes → ETL Python → MySQL 8 local, Docker (étoile) → Prophet / ARIMA à 30 jours → scénarios de stress → Power BI**,
 sur 3 filiales : France (EUR), Canada (CAD), Côte d'Ivoire (XAF).
 
 ## Architecture
@@ -14,7 +14,7 @@ data/sources/                     extract_marche.py         -> taux_change.csv, 
   taux_change.csv ...             generer_flux_filiales.py  -> extractions ERP simulées (formats hétérogènes)
         │
         ▼  etl.py                 staging (stg_*) → nettoyage, dédoublonnage, normalisation, conversion USD
-MySQL cresus_poc                  zone REPORTING : dim_filiale, dim_devise, dim_calendrier, dim_type_flux,
+MySQL · base cresus_poc         zone REPORTING : dim_filiale, dim_devise, dim_calendrier, dim_type_flux,
         │                                          fait_flux_tresorerie, fait_taux
         ▼  prediction.py          zone PREDICTIVE: fait_prevision (backtest + production), fait_prevision_taux,
         ▼  stress.py                               perf_modele, fait_scenario_stress
@@ -24,7 +24,11 @@ Power BI                          powerbi/GUIDE_POWERBI.md
 
 ## Exécution
 
-Prérequis : Python 3.11+, MySQL 8+ démarré (`mysql.server start`).
+Prérequis : Python 3.11+ et Docker (la base MySQL tourne dans un conteneur : `docker compose up -d mysql`).
+
+```bash
+cp .env.example .env    # puis remplacer <MOT_DE_PASSE> (le fichier .env n'est jamais versionné)
+```
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -32,9 +36,24 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python run_pipeline.py --sans-sources   # sans re-télécharger/régénérer les sources
 ```
 
-Connexion par défaut : `root` sans mot de passe sur `127.0.0.1:3306`. Pour la changer :
-`export CRESUS_DB_SERVER="mysql+pymysql://user:motdepasse@hote:3306"`.
-La base `cresus_poc` est **recréée à chaque exécution** (POC idempotent).
+La connexion est lue dans `CRESUS_DB_URL` (fichier `.env`, hôte `127.0.0.1`). Dans n8n, `docker-compose.yml`
+fournit sa propre URL (hôte `mysql` du réseau Docker). Aucun accès Internet n'est nécessaire hors extraction des sources.
+La base `cresus_poc` est **supprimée et recréée à chaque exécution** (POC idempotent).
+L'ancienne version PostgreSQL / Supabase est sauvegardée dans `../backup_supabase/`.
+
+## Orchestration n8n
+
+Le workflow [n8n/cresus_pipeline.json](n8n/cresus_pipeline.json) présente chaque script comme un nœud : on voit l'état, la sortie et l'éventuelle erreur de chaque étape.
+
+```bash
+docker compose up -d --build   # le premier build prend plusieurs minutes
+```
+
+1. Ouvrir http://localhost:5678 et créer le compte local à la première visite.
+2. Ouvrir le workflow **Pipeline Crésus** puis cliquer sur **Execute workflow**.
+3. Pour sauter les extractions (équivalent de `--sans-sources`), passer `sans_sources` à `true` dans le nœud **Paramètres**.
+
+Le fichier JSON est réimporté à chaque démarrage du conteneur : **une modification faite dans l'interface est écrasée** si elle n'est pas d'abord exportée vers ce fichier.
 
 ## Résultats obtenus
 
@@ -62,7 +81,7 @@ illustre la faible prévisibilité du change à 30 jours : à utiliser comme sig
 | # | MOE | Choix retenu | Raison |
 |---|---|---|---|
 | 1 | `montant_eur`, `taux_change_eur` libellés « converti en USD » | `montant_usd`, `taux_change_usd` | Devise de reporting = USD (§2.2.2) ; noms alignés |
-| 2 | « 2 schémas » puis « 3 schémas » (staging cité) | 3 zones : `stg_*`, étoile, prédictif, dans la base unique `cresus_poc` | Sous MySQL, schéma = base : préfixes de tables |
+| 2 | « 2 schémas » puis « 3 schémas » (staging cité) | 3 zones : `stg_*`, étoile, prédictif, dans la base `cresus_poc` | Une seule base dédiée isole le POC ; les zones sont des préfixes de tables |
 | 3 | `DIM_CALENDRIER.pays` | `ouvre_fra`, `ouvre_can`, `ouvre_civ` | `date_id` unique est incompatible avec une ligne par pays ; un drapeau jour ouvré par pays permet le même usage |
 | 4 | – | `dim_filiale.seuil_alerte` | Nécessaire pour la vue « devises à faible stock » (§2.2.5) |
 | 5 | `FAIT_PREVISION` | + `type_run` (BACKTEST / PRODUCTION) | Distinguer l'évaluation des modèles de la prévision opérationnelle |

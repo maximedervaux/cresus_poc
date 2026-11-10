@@ -1,0 +1,105 @@
+{
+  "id": "cresusPipeline001",
+  "name": "Pipeline Crésus",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "id": "b1000000-0000-4000-8000-000000000001", "name": "Zone Sources", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1,
+      "position": [660, 120],
+      "parameters": { "width": 500, "height": 300, "color": 4, "content": "## Sources\nCours BCE, taux directeurs et flux des filiales écrits dans `data/sources/`." }
+    },
+    {
+      "id": "b1000000-0000-4000-8000-000000000002", "name": "Zone ETL", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1,
+      "position": [1180, 120],
+      "parameters": { "width": 260, "height": 300, "color": 5, "content": "## ETL\n⚠️ Supprime puis recrée la base MySQL locale `cresus_poc`." }
+    },
+    {
+      "id": "b1000000-0000-4000-8000-000000000003", "name": "Zone Prédictif", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1,
+      "position": [1460, 120],
+      "parameters": { "width": 500, "height": 300, "color": 6, "content": "## Prédictif\nPrévisions Prophet / ARIMA à 30 jours, puis scénarios de stress." }
+    },
+    {
+      "id": "b1000000-0000-4000-8000-000000000004", "name": "Zone Restitution", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1,
+      "position": [1980, 120],
+      "parameters": { "width": 260, "height": 300, "color": 7, "content": "## Restitution\nCrée les vues `v_*`. Le rapport Power BI se rafraîchit à part." }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000001", "name": "Lancer", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1,
+      "position": [0, 300],
+      "parameters": {}
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002", "name": "Paramètres", "type": "n8n-nodes-base.set", "typeVersion": 3.4,
+      "position": [220, 300],
+      "notes": "sans_sources = true : équivalent de run_pipeline.py --sans-sources",
+      "notesInFlow": true,
+      "parameters": {
+        "assignments": { "assignments": [
+          { "id": "c1000000-0000-4000-8000-000000000001", "name": "sans_sources", "value": false, "type": "boolean" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003", "name": "Re-télécharger les sources ?", "type": "n8n-nodes-base.if", "typeVersion": 2.2,
+      "position": [440, 300],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [ {
+            "id": "c1000000-0000-4000-8000-000000000002",
+            "leftValue": "={{ $json.sans_sources }}",
+            "rightValue": "",
+            "operator": { "type": "boolean", "operation": "false", "singleValue": true }
+          } ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000011", "name": "1. Extraction marché", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1,
+      "position": [700, 240], "executeOnce": true,
+      "parameters": { "command": "cd /app && /opt/venv/bin/python extract_marche.py" }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000012", "name": "2. Extraction filiales", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1,
+      "position": [940, 240], "executeOnce": true,
+      "parameters": { "command": "cd /app && /opt/venv/bin/python generer_flux_filiales.py" }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000013", "name": "3. ETL", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1,
+      "position": [1220, 300], "executeOnce": true,
+      "parameters": { "command": "cd /app && /opt/venv/bin/python etl.py" }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000014", "name": "4. Prédiction", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1,
+      "position": [1500, 300], "executeOnce": true,
+      "parameters": { "command": "cd /app && /opt/venv/bin/python prediction.py" }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000015", "name": "5. Stress", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1,
+      "position": [1740, 300], "executeOnce": true,
+      "parameters": { "command": "cd /app && /opt/venv/bin/python stress.py" }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000016", "name": "6. Restitution", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1,
+      "position": [2020, 300], "executeOnce": true,
+      "parameters": { "command": "cd /app && /opt/venv/bin/python restitution.py" }
+    }
+  ],
+  "connections": {
+    "Lancer": { "main": [[{ "node": "Paramètres", "type": "main", "index": 0 }]] },
+    "Paramètres": { "main": [[{ "node": "Re-télécharger les sources ?", "type": "main", "index": 0 }]] },
+    "Re-télécharger les sources ?": { "main": [
+      [{ "node": "1. Extraction marché", "type": "main", "index": 0 }],
+      [{ "node": "3. ETL", "type": "main", "index": 0 }]
+    ] },
+    "1. Extraction marché": { "main": [[{ "node": "2. Extraction filiales", "type": "main", "index": 0 }]] },
+    "2. Extraction filiales": { "main": [[{ "node": "3. ETL", "type": "main", "index": 0 }]] },
+    "3. ETL": { "main": [[{ "node": "4. Prédiction", "type": "main", "index": 0 }]] },
+    "4. Prédiction": { "main": [[{ "node": "5. Stress", "type": "main", "index": 0 }]] },
+    "5. Stress": { "main": [[{ "node": "6. Restitution", "type": "main", "index": 0 }]] }
+  }
+}
