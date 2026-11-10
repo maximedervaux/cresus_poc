@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual6",
   "position": {
-    "x": 655.34335635920354,
-    "y": 385.4043071921983,
-    "z": 6,
+    "x": 640,
+    "y": 508,
+    "z": 4000,
     "height": 280,
     "width": 600,
-    "tabOrder": 6
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "lineChart",
@@ -61,9 +61,41 @@
               },
               "queryRef": "_Mesures.Position projetée USD",
               "nativeQueryRef": "Position projetée USD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Seuil USD (ligne)"
+                }
+              },
+              "queryRef": "_Mesures.Seuil USD (ligne)",
+              "nativeQueryRef": "Seuil USD (ligne)"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "dim_calendrier"
+                  }
+                },
+                "Property": "date"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "visualContainerObjects": {
@@ -88,51 +120,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "42f953b5db47d45d0300",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_calendrier"
-              }
-            },
-            "Property": "date"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "55582a0d6231304a8e53",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Position réalisée USD"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "eb71c30f07b825596b11",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Position projetée USD"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

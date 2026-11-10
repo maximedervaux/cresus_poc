@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual1",
   "position": {
-    "x": 23.405119869971557,
-    "y": 53.0516050386022,
-    "z": 1,
-    "height": 141.9910605444941,
-    "width": 440.01625355546525,
-    "tabOrder": 1
+    "x": 20,
+    "y": 20,
+    "z": 0,
+    "height": 110,
+    "width": 216.66666666666669,
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "slicer",
@@ -105,23 +105,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "4f16346c7c25cb54d7e0",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_filiale"
-              }
-            },
-            "Property": "nom_filiale"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

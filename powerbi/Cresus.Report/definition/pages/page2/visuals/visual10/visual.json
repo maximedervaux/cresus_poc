@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual10",
   "position": {
-    "x": 23.405119869971557,
-    "y": 168.5168630637952,
-    "z": 10,
+    "x": 25,
+    "y": 295,
+    "z": 2000,
     "height": 308.94758228362457,
     "width": 1226.4282811865096,
-    "tabOrder": 10
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "lineChart",
@@ -56,11 +56,11 @@
                       "Entity": "_Mesures"
                     }
                   },
-                  "Property": "Borne basse taux"
+                  "Property": "Borne haute taux"
                 }
               },
-              "queryRef": "_Mesures.Borne basse taux",
-              "nativeQueryRef": "Borne basse taux"
+              "queryRef": "_Mesures.Borne haute taux",
+              "nativeQueryRef": "Borne haute taux"
             },
             {
               "field": {
@@ -70,14 +70,32 @@
                       "Entity": "_Mesures"
                     }
                   },
-                  "Property": "Borne haute taux"
+                  "Property": "Borne basse taux"
                 }
               },
-              "queryRef": "_Mesures.Borne haute taux",
-              "nativeQueryRef": "Borne haute taux"
+              "queryRef": "_Mesures.Borne basse taux",
+              "nativeQueryRef": "Borne basse taux"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "dim_calendrier"
+                  }
+                },
+                "Property": "date"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "visualContainerObjects": {
@@ -106,7 +124,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "1c1881ac65270a61771b",
+        "name": "93277396299eeaa8a3d3",
         "field": {
           "Column": {
             "Expression": {
@@ -117,49 +135,46 @@
             "Property": "date"
           }
         },
-        "type": "Categorical"
-      },
-      {
-        "name": "e6773784c389ae309001",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_calendrier",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 2,
+                  "Left": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "d"
+                        }
+                      },
+                      "Property": "date"
+                    }
+                  },
+                  "Right": {
+                    "DateSpan": {
+                      "Expression": {
+                        "Literal": {
+                          "Value": "datetime'2026-08-01T00:00:00'"
+                        }
+                      },
+                      "TimeUnit": 5
+                    }
+                  }
+                }
               }
-            },
-            "Property": "Taux prévu"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "8468616c60e559393390",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Borne basse taux"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "92b53b1dd2abecb95bd2",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Borne haute taux"
-          }
-        },
-        "type": "Advanced"
+            }
+          ]
+        }
       }
     ]
   }

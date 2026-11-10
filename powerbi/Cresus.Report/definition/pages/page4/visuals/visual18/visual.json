@@ -4,10 +4,10 @@
   "position": {
     "x": 650,
     "y": 20,
-    "z": 18,
-    "height": 90,
+    "z": 1000,
+    "height": 127.5,
     "width": 440,
-    "tabOrder": 18
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "slicer",
@@ -33,6 +33,55 @@
           ]
         }
       }
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [
+                  {
+                    "Name": "d",
+                    "Entity": "dim_filiale",
+                    "Type": 0
+                  }
+                ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Source": "d"
+                                }
+                              },
+                              "Property": "nom_filiale"
+                            }
+                          }
+                        ],
+                        "Values": [
+                          [
+                            {
+                              "Literal": {
+                                "Value": "'ZF_BANQUE_CANADA'"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [

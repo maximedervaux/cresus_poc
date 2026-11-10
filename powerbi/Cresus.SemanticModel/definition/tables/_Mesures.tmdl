@@ -81,6 +81,148 @@ table _Mesures
 		formatString: 0
 		lineageTag: 45846879-5f4c-460d-be84-a5c4f9e0c9d1
 
+	measure 'Seuil USD (ligne)' =
+			
+			VAR dMax = CALCULATE ( MAX ( v_position_realisee[date] ), REMOVEFILTERS ( dim_calendrier ) )
+			VAR dProj = CALCULATE ( MAX ( v_position_projetee[date] ), REMOVEFILTERS ( dim_calendrier ) )
+			RETURN
+			IF (
+			    MAX ( dim_calendrier[date] ) <= dProj,
+			    CALCULATE ( SUM ( v_position_realisee[seuil_alerte_usd] ),
+			        REMOVEFILTERS ( dim_calendrier ), v_position_realisee[date] = dMax )
+			)
+		formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+		lineageTag: f9f94756-2b0c-45e9-9a62-0757b92bfed4
+
+		annotation PBI_FormatHint = {"currencyCulture":"fr-FR"}
+
+	measure 'Données au' =
+			
+			"Données au " & FORMAT ( CALCULATE ( MAX ( v_position_realisee[date] ), REMOVEFILTERS ( dim_filiale ) ), "dd/mm/yyyy" )
+			& " - projection jusqu'au " & FORMAT ( CALCULATE ( MAX ( v_position_projetee[date] ), REMOVEFILTERS ( dim_filiale ) ), "dd/mm/yyyy" )
+		lineageTag: fa797ffa-559d-4cf0-9045-289271ffe7be
+
+	measure 'Flux net prévisionnel USD'
+		lineageTag: b7c843ce-50cd-4032-b6b1-8e8bc6788ce4
+
+	measure 'Encaissements réalisés USD' =
+			
+			CALCULATE ( SUM ( fait_flux_tresorerie[montant_usd] ),
+			    fait_flux_tresorerie[statut] = "REALISE", dim_type_flux[sens] = "ENCAISSEMENT" )
+		formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+		lineageTag: 42530479-30bf-4779-b2aa-efdca04cca00
+
+		annotation PBI_FormatHint = {"currencyCulture":"fr-FR"}
+
+	measure 'Décaissements réalisés USD' =
+			
+			-CALCULATE ( SUM ( fait_flux_tresorerie[montant_usd] ),
+			    fait_flux_tresorerie[statut] = "REALISE", dim_type_flux[sens] = "DECAISSEMENT" )
+		formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+		lineageTag: 339fb0c5-415e-4ec2-8f9e-f101dfa3ded1
+
+		annotation PBI_FormatHint = {"currencyCulture":"fr-FR"}
+
+	measure 'Couleur indicateur' =
+			
+			VAR i = UPPER ( SELECTEDVALUE ( v_projection_taux[indicateur] ) )
+			RETURN
+			SWITCH ( TRUE (),
+			    LEFT ( i, 3 ) = "FAV", "#16856B",
+			    LEFT ( i, 3 ) = "DEF" || LEFT ( i, 3 ) = "DÉF", "#C62828",
+			    "#7A7A7A" )
+		lineageTag: e04a41a5-ea8a-4c3e-bf2d-992c0844099e
+
+	measure 'Indicateur affiché' =
+			
+			VAR i = UPPER ( SELECTEDVALUE ( v_projection_taux[indicateur] ) )
+			RETURN
+			SWITCH ( TRUE (),
+			    ISBLANK ( i ), BLANK (),
+			    LEFT ( i, 3 ) = "FAV", "▲ Favorable",
+			    LEFT ( i, 3 ) = "DEF" || LEFT ( i, 3 ) = "DÉF", "▼ Défavorable",
+			    "● Neutre" )
+		lineageTag: e265742e-8176-4d93-a23c-a39bd5b44997
+
+	measure 'Taux historique' =
+			
+			IF ( HASONEVALUE ( dim_devise[code_devise] ), AVERAGE ( fait_taux[taux_change_usd] ) )
+		lineageTag: 334ae134-3353-4a2d-8fe0-3d01ed93f0fd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Taux spot (carte)' =
+			
+			VAR m = SELECTEDVALUE ( fait_prevision_taux[modele] )
+			RETURN IF ( HASONEVALUE ( dim_devise[code_devise] ),
+			    CALCULATE ( AVERAGE ( v_projection_taux[taux_spot] ), v_projection_taux[modele] = m ) )
+		formatString: #,0.000000
+		lineageTag: 9925b2c1-cede-4bdc-90f5-9946a86cff92
+
+	measure 'Taux prévu J+30 (carte)' =
+			
+			VAR m = SELECTEDVALUE ( fait_prevision_taux[modele] )
+			RETURN IF ( HASONEVALUE ( dim_devise[code_devise] ),
+			    CALCULATE ( AVERAGE ( v_projection_taux[taux_prevu_j30] ), v_projection_taux[modele] = m ) )
+		formatString: 0.000000
+		lineageTag: 494e859a-9664-499b-a01d-c11315f44bf7
+
+	measure 'Variation J+30 (carte)' =
+			
+			VAR m = SELECTEDVALUE ( fait_prevision_taux[modele] )
+			RETURN IF ( HASONEVALUE ( dim_devise[code_devise] ),
+			    CALCULATE ( AVERAGE ( v_projection_taux[variation_pct] ), v_projection_taux[modele] = m ) )
+		lineageTag: 32a3b9b6-1c57-424b-9988-5ae0868f2ba1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Taux prévu (raccordé)' =
+			
+			VAR dLast =
+			    CALCULATE (
+			        MAX ( dim_calendrier[date] ),
+			        FILTER ( ALL ( dim_calendrier[date] ), NOT ISBLANK ( [Taux historique] ) )
+			    )
+			RETURN
+			IF ( MAX ( dim_calendrier[date] ) = dLast, [Taux historique], [Taux prévu] )
+		lineageTag: f5fecd58-4f58-4a61-9031-ceb71bee8a8d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'WAPE modèle retenu (%)' =
+			
+			CALCULATE ( AVERAGE ( perf_modele[wape_pct] ), perf_modele[retenu] = 1 )
+		lineageTag: 7af0a9c6-03b2-4878-a609-e16c6c815e95
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'WAPE prévision manuelle (%)' =
+			
+			CALCULATE ( AVERAGE ( perf_modele[wape_pct] ), perf_modele[modele] = "MANUEL" )
+		lineageTag: 24b2fff7-09c4-4911-a4fe-6bd4c9d56399
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Modèle retenu' =
+			
+			IF (
+			    HASONEVALUE ( dim_filiale[id_filiale] ),
+			    CALCULATE ( SELECTEDVALUE ( perf_modele[modele] ), perf_modele[retenu] = 1 ),
+			    "Plusieurs filiales"
+			)
+		lineageTag: a60f0667-30b0-4576-942b-9930e7ef14cb
+
+	measure 'Retenu affiché' = IF ( SELECTEDVALUE ( perf_modele[retenu] ) = 1, "✔ Retenu", "" )
+		lineageTag: 7dc8f260-2254-4343-8910-9faffa9f5791
+
+	measure 'Couleur retenu' = IF ( SELECTEDVALUE ( perf_modele[retenu] ) = 1, "#DCEFE9", BLANK () )
+		lineageTag: 574df5e7-ff47-42ba-918d-dfc8051d947c
+
+	measure 'WAPE moyen (%)' = AVERAGE ( perf_modele[wape_pct] )
+		lineageTag: ab13fe65-e5c5-4c3e-abfb-8efe947c54f6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	column Masquer
 		dataType: int64
 		isHidden

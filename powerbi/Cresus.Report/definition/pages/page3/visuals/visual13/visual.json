@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual13",
   "position": {
-    "x": 480,
-    "y": 20,
-    "z": 13,
-    "height": 90,
-    "width": 320,
-    "tabOrder": 13
+    "x": 219.16666030883789,
+    "y": 2.2727272727272663,
+    "z": 1000,
+    "height": 137.5,
+    "width": 107.5,
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "slicer",
@@ -68,7 +68,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'MANUEL'"
+                                "Value": "'ARIMA'"
                               }
                             }
                           ]
@@ -105,23 +105,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "c90343c3e99b0cd00b08",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_backtest"
-              }
-            },
-            "Property": "modele"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

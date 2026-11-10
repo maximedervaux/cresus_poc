@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "84d978ed0010050a008e",
+  "position": {
+    "x": 416,
+    "y": 110,
+    "z": 4000,
+    "height": 95,
+    "width": 331.66666666666669,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Taux spot (carte)"
+                }
+              },
+              "queryRef": "_Mesures.Taux spot (carte)",
+              "nativeQueryRef": "Taux spot",
+              "displayName": "Taux spot"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Mesures"
+                  }
+                },
+                "Property": "Taux spot (carte)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "648ebdc7d8e43dcec0db",
+        "displayName": "Taux spot",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "Taux spot (carte)"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

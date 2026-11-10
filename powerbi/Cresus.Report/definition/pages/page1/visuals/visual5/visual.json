@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual5",
   "position": {
-    "x": 39.008533116619262,
-    "y": 385.4043071921983,
-    "z": 5,
+    "x": 640,
+    "y": 170,
+    "z": 3000,
     "height": 280,
     "width": 600,
-    "tabOrder": 5
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -88,51 +88,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "ff616dd0e3302d263c45",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_filiale"
-              }
-            },
-            "Property": "nom_filiale"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "625e3cc499ab749e5cbc",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Position actuelle USD"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "791607ac8e4d30b455e0",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Seuil actuel USD"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual3",
   "position": {
-    "x": 479.02478667208453,
-    "y": 70.215359609914671,
-    "z": 3,
+    "x": 759,
+    "y": 20,
+    "z": 2000,
     "height": 110,
     "width": 400,
-    "tabOrder": 3
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "card",
@@ -55,23 +55,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "94f4efcc09037494038b",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Position J+30 USD (modèle retenu)"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

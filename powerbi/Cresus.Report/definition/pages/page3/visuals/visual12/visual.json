@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual12",
   "position": {
-    "x": 24,
-    "y": 20,
-    "z": 12,
-    "height": 90,
-    "width": 440,
-    "tabOrder": 12
+    "x": -0.83333969116210938,
+    "y": -0.22727272727273373,
+    "z": 0,
+    "height": 137.5,
+    "width": 220,
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "slicer",
@@ -68,7 +68,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'ZF_BANQUE_CANADA'"
+                                "Value": "'ZF_BANQUE_COTE_IVOIRE'"
                               }
                             }
                           ]
@@ -105,23 +105,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "e8793358b0001483192b",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_filiale"
-              }
-            },
-            "Property": "nom_filiale"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

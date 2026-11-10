@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual9",
   "position": {
-    "x": 650,
+    "x": 150,
     "y": 20,
-    "z": 9,
+    "z": 1000,
     "height": 90,
-    "width": 440,
-    "tabOrder": 9
+    "width": 117.5,
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "slicer",
@@ -105,23 +105,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "65abf6d1d32203e580b3",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "fait_prevision_taux"
-              }
-            },
-            "Property": "modele"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

@@ -31,3 +31,5 @@ ref table v_stress_synthese
 ref table _Mesures
 ref table _Scenarios
 
+ref cultureInfo fr-FR
+

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual11",
   "position": {
-    "x": 24,
-    "y": 510,
-    "z": 11,
-    "height": 330,
-    "width": 1226,
-    "tabOrder": 11
+    "x": 25,
+    "y": 637.5,
+    "z": 3000,
+    "height": 202.5,
+    "width": 1225,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "tableEx",
@@ -129,21 +129,99 @@
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_projection_taux"
+                      "Entity": "_Mesures"
                     }
                   },
-                  "Property": "indicateur"
+                  "Property": "Indicateur affiché"
                 }
               },
-              "queryRef": "v_projection_taux.indicateur",
-              "nativeQueryRef": "indicateur"
+              "queryRef": "_Mesures.Indicateur affiché",
+              "nativeQueryRef": "Indicateur affiché"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "v_projection_taux"
+                  }
+                },
+                "Property": "variation_pct"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Conditional": {
+                      "Cases": [
+                        {
+                          "Condition": {
+                            "Comparison": {
+                              "ComparisonKind": 0,
+                              "Left": {
+                                "Measure": {
+                                  "Expression": {
+                                    "SourceRef": {
+                                      "Entity": "_Mesures"
+                                    }
+                                  },
+                                  "Property": "Couleur indicateur"
+                                }
+                              },
+                              "Right": {
+                                "Literal": {
+                                  "Value": "''"
+                                }
+                              }
+                            },
+                            "Annotations": {
+                              "PowerBI.SQExprEvaluationKind": 1,
+                              "PowerBI.SQExprTextOperatorOption": 2
+                            }
+                          },
+                          "Value": {
+                            "Literal": {
+                              "Value": "'#FD625E'"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "_Mesures.Indicateur affiché"
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -167,135 +245,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "7dfa277b0d7aedc5ac01",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "code_devise"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "97dfa4aee03d898958e2",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "libelle_devise"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "2ee34c1b7dce404d2a61",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "modele"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "2c42cb644d6c742b9847",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "taux_spot"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "9139ab8555b9134640b7",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "taux_prevu_j30"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "bba351ae468954ab7dd4",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "borne_basse"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "caaf73ab248ca4bae6ed",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "borne_haute"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "767a7b491641827bb610",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "variation_pct"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "2a5f28fc9093a8bb6ae4",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_projection_taux"
-              }
-            },
-            "Property": "indicateur"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

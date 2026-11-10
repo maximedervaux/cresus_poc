@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual19",
   "position": {
-    "x": 24,
-    "y": 130,
-    "z": 19,
+    "x": 27.5,
+    "y": 171.25,
+    "z": 2000,
     "height": 350,
     "width": 780,
-    "tabOrder": 19
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "lineChart",

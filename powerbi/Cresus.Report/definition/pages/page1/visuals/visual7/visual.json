@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "visual7",
   "position": {
-    "x": 39.008533116619262,
-    "y": 709.95530272247061,
-    "z": 7,
-    "height": 159.1548151158066,
-    "width": 1226.4282811865096,
-    "tabOrder": 7
+    "x": 31.428571428571431,
+    "y": 584.28571428571433,
+    "z": 5000,
+    "height": 160,
+    "width": 598.57142857142856,
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "tableEx",
@@ -98,10 +98,10 @@
                     "Entity": "_Mesures"
                   }
                 },
-                "Property": "Position actuelle USD"
+                "Property": "Écart au seuil USD"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
         ]
       }
@@ -128,79 +128,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "e3631480c3b069be7ebe",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_filiale"
-              }
-            },
-            "Property": "nom_filiale"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "066d8fe191d6a33aec5a",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_filiale"
-              }
-            },
-            "Property": "devise_principale"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "81ed9c73914c0476d329",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Position actuelle USD"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "e44bf16f294d7848c260",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Seuil actuel USD"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "7ed1657ea51b0927d8a4",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Mesures"
-              }
-            },
-            "Property": "Écart au seuil USD"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

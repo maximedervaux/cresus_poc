@@ -1,0 +1,69 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "f0379cb246e72ca188ca",
+  "position": {
+    "x": 21.428571428571431,
+    "y": 198.57142857142858,
+    "z": 7000,
+    "height": 325.71428571428572,
+    "width": 618.57142857142856,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "hundredPercentStackedColumnChart",
+    "query": {
+      "queryState": {
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Encaissements réalisés USD"
+                }
+              },
+              "queryRef": "_Mesures.Encaissements réalisés USD",
+              "nativeQueryRef": "Encaissements réalisés USD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Décaissements réalisés USD"
+                }
+              },
+              "queryRef": "_Mesures.Décaissements réalisés USD",
+              "nativeQueryRef": "Décaissements réalisés USD"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Mesures"
+                  }
+                },
+                "Property": "Encaissements réalisés USD"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    }
+  }
+}
